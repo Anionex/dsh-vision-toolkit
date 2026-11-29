@@ -4,6 +4,11 @@ All notable user-facing changes to DSH Vision Toolkit are documented in this fil
 
 ## [Unreleased]
 
+### Compatibility
+
+- Support DSH `0.2.2-rc.5` and `0.2.3-alpha.3` in the compatibility declaration and DSH peer ranges. Support the hosts' React 18 and React 19 web runtimes.
+- 兼容性声明及 DSH peer 范围支持 `0.2.2-rc.5` 和 `0.2.3-alpha.3`，支持宿主的 React 18 和 React 19 Web 运行时。
+
 ## [0.1.53] - 2026-11-21
 
 ### Added
