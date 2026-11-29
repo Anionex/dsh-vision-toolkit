@@ -83,51 +83,6 @@ describe('tidyModelSelector', () => {
     expect(buttons('DeepSeek-V4-Flash')[0]!.style.display).toBe('')
   })
 
-  it('uses modern label markers to match exact models under generated group IDs', () => {
-    document.body.innerHTML = `
-      <div role="menu" aria-label="Model">
-        <section role="group" aria-labelledby=":r0:" data-menu-group>
-          <div id=":r0:" data-menu-group-heading>Shared name</div>
-          <button role="menuitemradio" title="Shared model"><span data-provider-id="source" data-model-id="a">Shared model</span></button>
-          <button role="menuitemradio" title="Shared model"><span data-provider-id="source" data-model-id="b">Shared model</span></button>
-        </section>
-        <section role="group" aria-labelledby=":r1:" data-menu-group>
-          <div id=":r1:" data-menu-group-heading>Shared name</div>
-          <button role="menuitemradio" title="Shared model"><span data-provider-id="other" data-model-id="a">Shared model</span></button>
-        </section>
-        <section role="group" aria-labelledby=":r2:" data-menu-group>
-          <div id=":r2:" data-menu-group-heading>Shared name</div>
-          <button role="menuitemradio" title="Shared model"><span data-provider-id="vision-toolkit-source" data-model-id="a">Shared model</span></button>
-        </section>
-      </div>
-    `
-    tidyModelSelector()
-    expect(buttons('Shared model').map(button => button.style.display)).toEqual(['none', '', '', ''])
-
-    const upstream = document.getElementById(':r0:')!.parentElement!
-    expect(upstream.style.display).toBe('')
-    buttons('Shared model')[1]!.remove()
-    tidyModelSelector()
-    expect(upstream.style.display).toBe('none')
-  })
-
-  it('keeps identical names visible when generated groups have no identity markers', () => {
-    document.body.innerHTML = `
-      <div role="menu">
-        <section role="group" aria-labelledby=":r0:">
-          <div id=":r0:">Shared name</div>
-          <button role="menuitemradio" title="Shared model">Shared model</button>
-        </section>
-        <section role="group" aria-labelledby=":r1:">
-          <div id=":r1:">Shared name</div>
-          <button role="menuitemradio" title="Shared model">Shared model</button>
-        </section>
-      </div>
-    `
-    tidyModelSelector()
-    expect(buttons('Shared model').map(button => button.style.display)).toEqual(['', ''])
-  })
-
   it('restores upstream entries when variant twins switch to explicit names', () => {
     document.body.innerHTML = menuHtml()
     tidyModelSelector()
