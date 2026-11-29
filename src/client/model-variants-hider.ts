@@ -7,11 +7,10 @@
  * images, and the built-in `read_image` tool all keep working on text-only
  * models without exposing `(Vision Toolkit)` routes.
  *
- * The host selector renders one `[role=group]` per provider whose group title
- * id is `:<react-radix>:-<providerId>`, and one `[role=menuitemradio]` per
- * model. We key groups by that provider id (variant routes carry the
- * `vision-toolkit-` prefix) and hide every upstream entry whose display name
- * matches a variant twin, collapsing fully-hidden upstream groups.
+ * Current host selectors expose provider and model IDs on each option label.
+ * Older selectors embedded only the provider ID in the group title ID.
+ * Use those identities and matching display names to hide upstream twins
+ * and collapse fully-hidden upstream groups.
  *
  * The hiding decision is purely DOM-local: transparent mode is exactly the
  * case where a variant twin keeps the upstream display name, while explicit
@@ -31,8 +30,38 @@ let active = false
 let observer: MutationObserver | undefined
 let tidyQueued = false
 
-/** Derive the provider id from a group's `aria-labelledby` title id. */
-function providerIdOf(group: Element): string | undefined {
+interface ModelOption {
+  button: HTMLElement
+  providerId: string | undefined
+  modelId: string | undefined
+  name: string
+}
+
+interface ModelGroup {
+  group: HTMLElement
+  options: ModelOption[]
+}
+
+function modelOptions(group: HTMLElement): ModelOption[] {
+  return [...group.querySelectorAll<HTMLElement>('[role="menuitemradio"]')].map(button => {
+    const label = button.querySelector<HTMLElement>('[data-provider-id][data-model-id]')
+    return {
+      button,
+      providerId: label?.dataset.providerId || undefined,
+      modelId: label?.dataset.modelId || undefined,
+      name: (button.title || button.textContent || '').trim(),
+    }
+  })
+}
+
+function providerIdOf(group: HTMLElement, options: readonly ModelOption[]): string | undefined {
+  const providerId = options.find(option => option.providerId !== undefined)?.providerId
+  if (providerId !== undefined) {
+    return options.every(option => option.providerId === providerId && option.modelId !== undefined)
+      ? providerId
+      : undefined
+  }
+  // Legacy selectors embedded the provider id in the group's title id.
   const labelledBy = group.getAttribute('aria-labelledby')
   if (labelledBy === null || labelledBy === '') return undefined
   const titleId = document.getElementById(labelledBy)?.id ?? labelledBy
@@ -41,10 +70,8 @@ function providerIdOf(group: Element): string | undefined {
   return titleId.replace(/^-/u, '')
 }
 
-function modelNames(group: Element): string[] {
-  return [...group.querySelectorAll<HTMLElement>('[role="menuitemradio"]')]
-    .map(button => (button.title || (button.textContent ?? '')).trim())
-    .filter(Boolean)
+function twinKey(option: ModelOption): string {
+  return JSON.stringify([option.modelId, option.name])
 }
 
 function hideElement(element: HTMLElement): void {
@@ -60,9 +87,8 @@ function restoreHidden(): void {
 }
 
 /**
- * Hide upstream text-only entries that have a variant twin. Group keys come
- * from `aria-labelledby` ids so provider identity is reliable even when the
- * variant provider name equals the upstream name (transparent mode).
+ * Hide upstream text-only entries with a matching variant, even when the
+ * provider names coincide in transparent mode.
  */
 export function tidyModelSelector(): void {
   if (document.querySelector('[role="menu"]') === null) return
@@ -72,33 +98,31 @@ export function tidyModelSelector(): void {
     if (!element.isConnected) hiddenElements.delete(element)
   }
   const groups = [...document.querySelectorAll<HTMLElement>('[role="menu"] [role="group"]')]
-  const byProvider = new Map<string, HTMLElement[]>()
+  const byProvider = new Map<string, ModelGroup[]>()
   for (const group of groups) {
-    const provider = providerIdOf(group)
+    const options = modelOptions(group)
+    const provider = providerIdOf(group, options)
     if (provider === undefined) continue
+    const modelGroup = { group, options }
     const entries = byProvider.get(provider)
-    if (entries === undefined) byProvider.set(provider, [group])
-    else entries.push(group)
+    if (entries === undefined) byProvider.set(provider, [modelGroup])
+    else entries.push(modelGroup)
   }
 
   const shouldHide = new Set<HTMLElement>()
   for (const [provider, providerGroups] of byProvider) {
     if (!provider.startsWith(VARIANT_PROVIDER_PREFIX)) continue
     const upstream = provider.slice(VARIANT_PROVIDER_PREFIX.length)
-    const twinNames = new Set(providerGroups.flatMap(modelNames))
-    if (twinNames.size === 0) continue
-    for (const upstreamGroup of byProvider.get(upstream) ?? []) {
-      const buttons = [...upstreamGroup.querySelectorAll<HTMLElement>('[role="menuitemradio"]')]
-      const matched: HTMLElement[] = []
-      for (const button of buttons) {
-        const name = (button.title || (button.textContent ?? '')).trim()
-        if (twinNames.has(name)) matched.push(button)
-      }
+    const twins = new Set(providerGroups.flatMap(({ options }) =>
+      options.filter(option => option.name !== '').map(twinKey)))
+    if (twins.size === 0) continue
+    for (const { group, options } of byProvider.get(upstream) ?? []) {
+      const matched = options.filter(option => twins.has(twinKey(option)))
       if (matched.length === 0) continue
-      for (const button of matched) shouldHide.add(button)
+      for (const { button } of matched) shouldHide.add(button)
       // Collapse the whole group only when every model has a variant twin;
       // otherwise a partially matched group keeps its unmatched entries.
-      if (matched.length === buttons.length) shouldHide.add(upstreamGroup)
+      if (matched.length === options.length) shouldHide.add(group)
     }
   }
 

@@ -73,6 +73,10 @@ jobs:
             dsh: 0.2.2-rc.2
           - node: 24.x
             dsh: 0.2.2-rc.3
+          - node: 24.x
+            dsh: 0.2.2-rc.5
+          - node: 24.x
+            dsh: 0.2.3-alpha.3
 
     steps:
       - name: Check out repository
@@ -152,8 +156,12 @@ jobs:
 
   portable-package-windows:
     if: github.event.repository.visibility == 'public'
-    name: Portable package (Windows, Node 24)
+    name: Portable package (Windows, Node 24, DSH ${{ matrix.dsh }})
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dsh: [0.2.2-rc.3, 0.2.2-rc.5, 0.2.3-alpha.3]
 
     steps:
       - name: Check out repository
@@ -185,7 +193,7 @@ jobs:
         shell: bash
         run: |
           npm install --global --prefix "$RUNNER_TEMP/dsh-cli" \
-            @deepseek-ai/dsh@0.2.2-rc.3 \
+            @deepseek-ai/dsh@${{ matrix.dsh }} \
             --registry=https://registry.npmjs.org
           echo "$RUNNER_TEMP/dsh-cli" >> "$GITHUB_PATH"
 
@@ -198,7 +206,7 @@ jobs:
       - name: Run unit and required Profile acceptance tests
         run: pnpm test
         env:
-          DSH_VISION_PROFILE_DSH_VERSION: "0.2.2-rc.3"
+          DSH_VISION_PROFILE_DSH_VERSION: "${{ matrix.dsh }}"
           DSH_VISION_REQUIRE_PROFILE_E2E: "1"
 
       - name: Verify portable package surface

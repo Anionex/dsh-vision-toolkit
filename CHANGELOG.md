@@ -4,6 +4,16 @@ All notable user-facing changes to DSH Vision Toolkit are documented in this fil
 
 ## [Unreleased]
 
+### Compatibility
+
+- Support DSH `0.2.2-rc.5` and `0.2.3-alpha.3` in the compatibility declaration and DSH peer ranges. Support the hosts' React 18 and React 19 web runtimes.
+- 兼容性声明及 DSH peer 范围支持 `0.2.2-rc.5` 和 `0.2.3-alpha.3`，支持宿主的 React 18 和 React 19 Web 运行时。
+
+### Fixed
+
+- Match transparent image-input routes by the provider and model IDs exposed by newer DSH model selectors. Keep unrelated same-named models visible and preserve the legacy selector fallback.
+- 新版 DSH 模型选择器按供应商和模型 ID 匹配透明图片输入路由，保留无关的同名模型及旧版选择器兼容路径。
+
 ## [0.1.53] - 2026-11-21
 
 ### Added

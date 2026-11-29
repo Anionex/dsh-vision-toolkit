@@ -7,11 +7,10 @@
  * images, and the built-in `read_image` tool all keep working on text-only
  * models without exposing `(Vision Toolkit)` routes.
  *
- * The host selector renders one `[role=group]` per provider whose group title
- * id is `:<react-radix>:-<providerId>`, and one `[role=menuitemradio]` per
- * model. We key groups by that provider id (variant routes carry the
- * `vision-toolkit-` prefix) and hide every upstream entry whose display name
- * matches a variant twin, collapsing fully-hidden upstream groups.
+ * Current host selectors expose provider and model IDs on each option label.
+ * Older selectors embedded only the provider ID in the group title ID.
+ * Use those identities and matching display names to hide upstream twins
+ * and collapse fully-hidden upstream groups.
  *
  * The hiding decision is purely DOM-local: transparent mode is exactly the
  * case where a variant twin keeps the upstream display name, while explicit
@@ -22,9 +21,8 @@
  * @module dsh-vision-toolkit/model-variants-hider
  */
 /**
- * Hide upstream text-only entries that have a variant twin. Group keys come
- * from `aria-labelledby` ids so provider identity is reliable even when the
- * variant provider name equals the upstream name (transparent mode).
+ * Hide upstream text-only entries with a matching variant, even when the
+ * provider names coincide in transparent mode.
  */
 export declare function tidyModelSelector(): void;
 /**
