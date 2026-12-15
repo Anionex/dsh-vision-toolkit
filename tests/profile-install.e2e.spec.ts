@@ -27,6 +27,7 @@ const VISUAL_TOOL_NAMES = [
   'vision_dominant_colors',
   'vision_html_screenshot',
 ] as const
+const usesMessagesRoute = /^0\.[23]\./.test(REQUIRED_DSH_VERSION)
 const DIAGNOSTIC_TOOL_NAMES = ['vision_toolkit_health', 'vision_toolkit_version'] as const
 
 interface ScriptedLlmRequest {
@@ -292,9 +293,9 @@ function fixturePatch(home: string, visionBaseUrl: string): string {
     '  disabled: true',
     '',
   ]
-  // DSH 0.2's official route speaks DeepSeek Messages. Keep this fixture
+  // DSH 0.2 and 0.3's official route speaks DeepSeek Messages. Keep this fixture
   // explicitly on its OpenAI chat-completions protocol instead.
-  if (REQUIRED_DSH_VERSION.startsWith('0.2.')) {
+  if (usesMessagesRoute) {
     lines.push(
       '- id: llm-pi-ai',
       '  config:',
@@ -373,9 +374,9 @@ describe.skipIf(!profileE2eAvailable)('dsh-vision-toolkit profile install (keyle
         expect(run.code, run.stderr).toBe(0)
         expect(run.stdout).toBe('vision done')
         expect(existsSync(join(home, 'profiles', 'headless', 'node_modules', 'schemastery'))).toBe(false)
-        // 0.2 resolves host singletons through its import hook instead of
+        // 0.2 and 0.3 resolve host singletons through its import hook instead of
         // materializing the former shared profiles/node_modules fallback.
-        if (!REQUIRED_DSH_VERSION.startsWith('0.2.')) {
+        if (!usesMessagesRoute) {
           expect(existsSync(join(home, 'profiles', 'node_modules', '@deepseek-ai', 'schemastery'))).toBe(true)
         }
         expectProgressiveExposure(server.requests)
