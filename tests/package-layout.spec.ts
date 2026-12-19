@@ -76,16 +76,17 @@ describe('package layout contract', () => {
     expect(PACKAGE.dsh?.client?.inject).not.toContain('@deepseek-ai/dsh-client-runtime')
   })
 
-  it('declares the exact DSH release window and runtime compatibility contract', () => {
+  it('declares open DSH ranges and runtime compatibility contract', () => {
     expect(PACKAGE.engines?.node).toBe('^22.19.0 || >=24.0.0')
-    expect(PACKAGE.dsh?.compatibility?.dsh).toBe('>=0.1.0-rc.8 <0.2.0 || 0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-rc.3 || 0.2.1-rc.5 || 0.2.2-rc.1 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.5 || 0.2.3-alpha.3 || 0.3.0-rc.2')
+    expect(PACKAGE.dsh?.compatibility?.dsh).toBe('>=0.1.0-rc.8 || >=0.2.0-rc.2 || >=0.2.1-rc.2 || >=0.2.2-rc.1 || >=0.2.3-alpha.3 || >=0.3.0-rc.2')
     expect(PACKAGE.dsh?.compatibility?.dshReleases?.['0.2.1-rc.2']).toBe('compatible')
     expect(PACKAGE.dsh?.compatibility?.dshReleases?.['0.2.1-rc.5']).toBe('compatible')
     expect(PACKAGE.dsh?.compatibility?.dshReleases?.['0.2.2-rc.2']).toBe('compatible')
     expect(PACKAGE.dsh?.compatibility?.dshReleases?.['0.2.2-rc.3']).toBe('compatible')
     expect(PACKAGE.dsh?.compatibility?.dshReleases?.['0.2.2-rc.5']).toBe('compatible')
-    expect(PACKAGE.dsh?.compatibility?.dshReleases?.['0.2.3-alpha.3']).toBe('compatible'),
+    expect(PACKAGE.dsh?.compatibility?.dshReleases?.['0.2.3-alpha.3']).toBe('compatible')
     expect(PACKAGE.dsh?.compatibility?.dshReleases?.['0.3.0-rc.2']).toBe('compatible')
+    expect(PACKAGE.dsh?.compatibility?.dshReleases?.['0.3.0-rc.4']).toBe('compatible')
     expect(PACKAGE.dsh?.compatibility?.dshReleases).not.toHaveProperty('0.2.1-rc.4')
     expect(PACKAGE.dsh?.compatibility?.profiles).toEqual(['web', 'headless'])
     // DSH STORE reads the official latest-three window per release and needs at
@@ -152,15 +153,10 @@ describe('package layout contract', () => {
 
   it('targets the published DSH prerelease line without retired package names', () => {
     const peers = PACKAGE.peerDependencies ?? {}
-    // One union line per declared DSH release line. A prerelease comparator
-    // matches only its own major.minor.patch tuple, so a single range cannot
-    // cover 0.1.0-rc.*, 0.1.1-rc.*, 0.1.2-*, and 0.1.5-rc.* at once; without the
-    // union a user on 0.1.5-rc.1 has an unsatisfied peer and `pnpm` (which
-    // auto-installs peers by default) silently materializes a stale older copy
-    // next to the real host.
+    // DSH includes future prereleases. Keep comparators for known prerelease tuples for npm.
     for (const [name, spec] of Object.entries(peers)) {
       if (name.startsWith('@deepseek-ai/dsh-')) {
-        expect(spec, name).toBe('>=0.1.0-rc.8 <0.2.0 || ^0.1.1-rc.1 || ^0.1.2-alpha.1 || ^0.1.5-rc.1 || 0.2.0-rc.2 || 0.2.1-rc.2 || 0.2.1-rc.3 || 0.2.1-rc.5 || 0.2.2-rc.1 || 0.2.2-rc.2 || 0.2.2-rc.3 || 0.2.2-rc.5 || 0.2.3-alpha.3 || 0.3.0-rc.2')
+        expect(spec, name).toBe('>=0.1.0-rc.8 || >=0.1.1-rc.1 || >=0.1.2-alpha.1 || >=0.1.5-rc.1 || >=0.2.0-rc.2 || >=0.2.1-rc.2 || >=0.2.2-rc.1 || >=0.2.3-alpha.3 || >=0.3.0-rc.2')
       }
     }
     expect(peers).toHaveProperty('@deepseek-ai/dsh-client-ui-input-trigger')
