@@ -78,7 +78,7 @@ jobs:
           - node: 24.x
             dsh: 0.2.3-alpha.3
           - node: 24.x
-            dsh: 0.3.0-rc.2
+            dsh: 0.3.0-rc.4
 
     steps:
       - name: Check out repository
@@ -163,7 +163,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dsh: [0.2.2-rc.3, 0.2.2-rc.5, 0.2.3-alpha.3, 0.3.0-rc.2]
+        dsh: [0.2.2-rc.3, 0.2.2-rc.5, 0.2.3-alpha.3, 0.3.0-rc.4]
 
     steps:
       - name: Check out repository
