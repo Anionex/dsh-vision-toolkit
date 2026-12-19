@@ -4,6 +4,13 @@ All notable user-facing changes to DSH Vision Toolkit are documented in this fil
 
 ## [Unreleased]
 
+## [0.1.56] - 2026-12-19
+
+### Compatibility
+
+- Allow newer DSH releases, including prereleases, without waiting for a plugin update. Verified on DSH `0.3.0-rc.4`.
+- 允许安装到后续 DSH 版本（含预发布版），无需等待插件逐版更新。已验证 DSH `0.3.0-rc.4`。
+
 ## [0.1.55] - 2026-12-15
 
 ### Compatibility
@@ -571,7 +578,8 @@ All notable user-facing changes to DSH Vision Toolkit are documented in this fil
 - Runtime teardown cancels in-flight operations before removing Agent-scoped tools, the activation bootstrap, and the Skill.
 - The Web client is published through the current nested `dsh.client` manifest and loader-compatible built artifact required by DSH snapshot0810.
 
-[Unreleased]: https://github.com/Anionex/dsh-vision-toolkit/compare/v0.1.55...HEAD
+[Unreleased]: https://github.com/Anionex/dsh-vision-toolkit/compare/v0.1.56...HEAD
+[0.1.56]: https://github.com/Anionex/dsh-vision-toolkit/compare/v0.1.55...v0.1.56
 [0.1.55]: https://github.com/Anionex/dsh-vision-toolkit/compare/v0.1.54...v0.1.55
 [0.1.54]: https://github.com/Anionex/dsh-vision-toolkit/compare/v0.1.53...v0.1.54
 [0.1.53]: https://github.com/Anionex/dsh-vision-toolkit/compare/v0.1.52...v0.1.53
